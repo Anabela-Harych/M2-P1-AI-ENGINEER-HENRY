@@ -1,6 +1,9 @@
 # Golden dataset
 
-`golden_dataset.json` contiene 30 propuestas generadas con apoyo de IA:
+`dataset.jsonl` contiene 30 propuestas generadas con apoyo de IA:
+
+El formato es JSON Lines: un objeto JSON por línea, sin un array externo ni
+comas entre registros. Se lee procesando cada línea con `json.loads(line)`.
 
 - 18 preguntas sobre un documento: 6 de HR, 6 de IT y 6 de Finance.
 - 6 preguntas que requieren evidencia de varios documentos.

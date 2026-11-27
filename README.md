@@ -59,7 +59,7 @@ Las carpetas pendientes incluyen `.gitkeep` para conservarlas en Git.
 
 ## Golden dataset
 
-Se prepararon [30 preguntas propuestas](evals/golden_dataset.json): 18 sobre un
+Se prepararon [30 preguntas propuestas](evals/dataset.jsonl): 18 sobre un
 documento (6 por área), 6 que cruzan documentos y 6 fuera del corpus.
 Incluyen respuestas de referencia y evidencias por documento y sección.
 Todas están pendientes de revisión humana y no deben utilizarse todavía para
