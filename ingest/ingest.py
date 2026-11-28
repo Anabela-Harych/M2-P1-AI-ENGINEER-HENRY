@@ -1,0 +1,49 @@
+"""Preparación de chunks por comando. Embeddings e indexación: pendientes."""
+
+import argparse
+import json
+from collections import Counter
+from dataclasses import asdict
+from pathlib import Path
+
+from ingest.chunking import ChunkingConfig, chunk_document
+from ingest.corpus import PROJECT_ROOT, load_corpus
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--strategy", required=True, choices=["sections", "fixed_tokens"])
+    parser.add_argument("--max-tokens", type=int)
+    parser.add_argument("--overlap-tokens", type=int)
+    parser.add_argument("--encoding", default="cl100k_base")
+    parser.add_argument("--corpus-dir", type=Path, default=PROJECT_ROOT / "data/corpus")
+    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "data/chunks")
+    args = parser.parse_args()
+    fixed = args.strategy == "fixed_tokens"
+    try:
+        config = ChunkingConfig(
+            args.strategy,
+            args.max_tokens if args.max_tokens is not None else (120 if fixed else 200),
+            args.overlap_tokens if args.overlap_tokens is not None else (24 if fixed else 0),
+            args.encoding,
+        )
+        documents, fingerprint = load_corpus(args.corpus_dir)
+        chunks = [chunk for doc in documents
+                  for chunk in chunk_document(doc, config, fingerprint)]
+    except ValueError as error:
+        parser.error(str(error))
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    path = args.output_dir / f"{config.strategy}_{config.strategy_id}.jsonl"
+    path.write_text("".join(json.dumps(c, ensure_ascii=False, separators=(",", ":")) + "\n" for c in chunks),
+                    encoding="utf-8")
+    report = dict(config=asdict(config), strategy_id=config.strategy_id,
+                  corpus_fingerprint=fingerprint, total_chunks=len(chunks),
+                  chunks_by_document=dict(Counter(c["source"] for c in chunks)),
+                  meets_minimum_20=len(chunks) >= 20, output=str(path))
+    path.with_suffix(".summary.json").write_text(
+        json.dumps(report, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
