@@ -1,4 +1,4 @@
-"""Preparación de chunks por comando. Embeddings e indexación: pendientes."""
+"""Ingesta reproducible: corpus, chunks y, con --index, embeddings y Chroma."""
 
 import argparse
 import json
@@ -16,6 +16,7 @@ def main():
     parser.add_argument("--max-tokens", type=int)
     parser.add_argument("--overlap-tokens", type=int)
     parser.add_argument("--encoding", default="cl100k_base")
+    parser.add_argument("--index", action="store_true", help="Generar embeddings e indexar en Chroma")
     parser.add_argument("--corpus-dir", type=Path, default=PROJECT_ROOT / "data/corpus")
     parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "data/chunks")
     args = parser.parse_args()
@@ -40,6 +41,23 @@ def main():
                   corpus_fingerprint=fingerprint, total_chunks=len(chunks),
                   chunks_by_document=dict(Counter(c["source"] for c in chunks)),
                   meets_minimum_20=len(chunks) >= 20, output=str(path))
+    if args.index:
+        from openai import APIError
+        from src.config import load_settings
+        from src.nubbix_assist.embeddings import OpenAIEmbedder
+        from src.nubbix_assist.vector_store import index_chunks
+
+        settings = load_settings()
+        if settings.embedding_provider != "openai" or not settings.embedding_model:
+            parser.error("Configurar EMBEDDING_PROVIDER=openai y EMBEDDING_MODEL en .env")
+        try:
+            report["index"] = index_chunks(
+                chunks, settings, lambda: OpenAIEmbedder(settings))
+        except APIError as error:
+            parser.exit(1, f"OpenAI: {type(error).__name__} (estado {getattr(error, 'status_code', None)}). "
+                        "Revisar conexión, credenciales, saldo y límites. No se mostró la clave.\n")
+        except ValueError as error:
+            parser.error(str(error))
     path.with_suffix(".summary.json").write_text(
         json.dumps(report, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))

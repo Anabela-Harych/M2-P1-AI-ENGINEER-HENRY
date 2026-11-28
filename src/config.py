@@ -15,6 +15,15 @@ class Settings:
     gemini_model: str
     embedding_provider: str
     embedding_model: str
+    chroma_path: Path = Path(__file__).resolve().parents[1] / "data/chroma"
+
+    def validate_embeddings(self) -> None:
+        if self.embedding_provider != "openai":
+            raise ValueError("EMBEDDING_PROVIDER debe ser openai")
+        if not self.embedding_model:
+            raise ValueError("Completar EMBEDDING_MODEL en .env")
+        if not self.openai_api_key:
+            raise ValueError("Completar OPENAI_API_KEY en .env")
 
     def validate_credentials(self) -> None:
         """Comprueba presencia de claves; no autenticación ni saldo."""
@@ -28,14 +37,19 @@ class Settings:
 
 
 def load_settings() -> Settings:
-    load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
+    root = Path(__file__).resolve().parents[1]
+    load_dotenv(root / ".env", override=False)
+    chroma_path = Path(os.getenv("CHROMA_PATH", "data/chroma").strip() or "data/chroma")
+    if not chroma_path.is_absolute():
+        chroma_path = root / chroma_path
     return Settings(
         openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         openai_model=os.getenv("OPENAI_MODEL", "").strip(),
         gemini_model=os.getenv("GEMINI_MODEL", "").strip(),
-        embedding_provider=os.getenv("EMBEDDING_PROVIDER", "").strip(),
-        embedding_model=os.getenv("EMBEDDING_MODEL", "").strip(),
+        embedding_provider=os.getenv("EMBEDDING_PROVIDER", "openai").strip(),
+        embedding_model=os.getenv("EMBEDDING_MODEL", "text-embedding-3-small").strip(),
+        chroma_path=chroma_path,
     )
 
 

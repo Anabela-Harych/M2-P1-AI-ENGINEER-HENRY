@@ -5,3 +5,4 @@
 __pycache__/
 *.py[cod]
 docs/uso_ia.md
+data/chroma/

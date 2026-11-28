@@ -7,10 +7,10 @@ Consultar [la consigna del proyecto](docs/consigna.md).
 
 ## Arquitectura y flujo del sistema
 
-Arquitectura propuesta: el corpus, el borrador del dataset y el chunking local
-ya están disponibles. La generación de embeddings, los índices, la consulta y
-las evaluaciones RAG aún no están implementados. Los modelos y el método de
-combinación de la búsqueda híbrida requieren definición y confirmación.
+Arquitectura en desarrollo: el corpus, el dataset revisado, el chunking y la
+integración de embeddings con Chroma están disponibles. La consulta híbrida,
+la generación de respuestas y las evaluaciones RAG siguen pendientes.
+La elección de modelos de generación y del método híbrido requiere confirmación.
 
 ```mermaid
 flowchart TD
@@ -72,7 +72,10 @@ Copy-Item .env.example .env
 Si `.venv` ya existe, comenzar por la activación. Copiar `.env.example` solo
 la primera vez para no reemplazar claves existentes.
 Completar `OPENAI_API_KEY` y `GEMINI_API_KEY` en `.env` localmente.
-Los modelos y la asignación de roles a los proveedores están pendientes de confirmación.
+Los embeddings usan `EMBEDDING_PROVIDER=openai` y
+`EMBEDDING_MODEL=text-embedding-3-small`. Los modelos de generación y juez
+siguen pendientes. La indexación solo requiere la clave de OpenAI; Gemini no
+interviene en esta etapa.
 
 ```powershell
 python -m src.config
@@ -89,13 +92,13 @@ Los tres documentos provistos ya están incorporados en `data/corpus/`:
 - `it_manual.md`: manual de IT.
 - `finance_processes.md`: procesos de Finance.
 
-La carga y el chunking están implementados. Embeddings e indexación están pendientes.
+La carga, el chunking y la integración de embeddings e indexación están implementados.
 
 ## Organización
 
 - `src/`: configuración y código del asistente.
 - `src/nubbix_assist/llm/`: integración de modelos (pendiente).
-- `ingest/`: carga y chunking implementados; embeddings e indexación pendientes.
+- `ingest/`: carga, chunking e indexación por comando; inspección del índice local.
 - `evals/`: golden dataset revisado e inspección; suite pendiente.
 - `prompts/`: plantillas de prompts (pendiente).
 - `tests/`: pruebas de integridad del chunking.
@@ -106,8 +109,9 @@ Las carpetas pendientes incluyen `.gitkeep` para conservarlas en Git.
 
 ## Decisiones y avance
 
-- Chroma: base vectorial confirmada; integración pendiente.
-- OpenAI y Gemini: proveedores previstos; conexión pendiente.
+- Chroma: base vectorial local persistente, con una colección por configuración de índice.
+- Embeddings: OpenAI, modelo `text-embedding-3-small`.
+- Gemini: disponible para una futura función de generación o juez; pendiente de selección.
 - Configuración confirmada: `.env`, plantilla sin secretos, `.gitignore` y `python-dotenv`.
 - Chunking: por secciones y por tokens fijos con overlap, implementados.
 - Modelos y búsqueda híbrida: pendientes de definición e implementación.
@@ -131,7 +135,8 @@ Alternativa en PowerShell, desde la raíz del proyecto y sin activar el entorno
 ```
 
 Estos comandos solo cargan el corpus y generan chunks, sin usar claves ni
-consumir APIs. Todavía no completan la ingesta hasta el índice vectorial.
+consumir APIs. Para completar la ingesta hasta el índice, agregar `--index`
+como se explica a continuación.
 La primera ejecución necesita Internet para descargar el vocabulario público
 del tokenizer; luego se reutiliza su caché local.
 
@@ -252,6 +257,103 @@ y **24 por tokens fijos**. Se cumple el mínimo exigido con la segunda estrategi
 Esta validación comprueba integridad técnica; no valida las etiquetas del golden
 dataset ni mide precision, recall, groundedness o calidad de las respuestas.
 
+## Embeddings e índice persistente en Chroma
+
+Instalar las dependencias actualizadas en el entorno virtual y completar
+`OPENAI_API_KEY` en `.env`. Nunca compartir ese archivo ni subir claves al repo.
+El proveedor y modelo confirmados están en `.env.example`:
+
+```text
+EMBEDDING_PROVIDER=openai
+EMBEDDING_MODEL=text-embedding-3-small
+CHROMA_PATH=data/chroma
+```
+
+Desde la raíz del proyecto, una ejecución de cero al índice por estrategia:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m ingest.ingest --strategy sections --max-tokens 200 --overlap-tokens 0 --index
+.\.venv\Scripts\python.exe -m ingest.ingest --strategy fixed_tokens --max-tokens 120 --overlap-tokens 24 --index
+```
+
+`--index` envía el contenido de los chunks a la API de embeddings de OpenAI.
+Usa la misma `OPENAI_API_KEY`, sin generar texto ni llamar a Gemini. Conserva
+la dimensión predeterminada del modelo. Se procesan lotes de hasta 64 chunks;
+el corpus actual cabe en un lote por estrategia. No hay reintentos automáticos
+del cliente de OpenAI: los errores permiten revisar conexión, saldo y límites
+antes de repetir el comando.
+
+Chroma recibe los vectores explícitamente con `embedding_function=None`, por
+lo que no descarga ni ejecuta un modelo de embeddings local. Se utiliza distancia
+coseno para comparar la dirección de los vectores. Referencias:
+[API de embeddings](https://developers.openai.com/api/reference/python/resources/embeddings/methods/create)
+y [configuración de Chroma](https://docs.trychroma.com/docs/collections/configure).
+
+### Persistencia y reutilización
+
+- Los índices se guardan en `data/chroma/`, excluido de Git. Al clonar el proyecto,
+  cada persona configura su clave y los genera con los comandos anteriores.
+- Cada colección tiene un nombre derivado de estrategia, corpus, modelo,
+  proveedor, distancia y contenido de los chunks. Cambiar cualquiera de estos
+  datos crea una colección distinta, sin borrar el índice anterior.
+- Antes de reutilizar registros, se verifican los IDs, documentos y metadatos
+  persistidos. Solo se generan embeddings para los chunks faltantes.
+- Repetir la ingesta sobre una colección completa informa `new_embeddings: 0`
+  y `api_tokens_this_run: 0`, sin llamar a OpenAI. Los tokens del reporte
+  corresponden a la ejecución actual, no al consumo histórico acumulado.
+- Un fallo puede dejar una colección incompleta. Repetir el mismo comando
+  reanuda los chunks faltantes; un lote que falló antes de persistirse puede
+  requerir otra llamada al proveedor. No hay garantía de cobro exactamente una vez.
+
+El `.summary.json` de cada estrategia incorpora un objeto `index` con nombre
+de colección, modelo, ruta persistente, cantidad indexada, embeddings nuevos y
+reutilizados, y tokens informados por la API en esa ejecución.
+
+### Ver las colecciones sin consumir APIs
+
+```powershell
+.\.venv\Scripts\python.exe -m ingest.status
+```
+
+Para comprobar además la dimensión real y consultar con un vector ya guardado:
+
+```powershell
+.\.venv\Scripts\python.exe -m ingest.status --check-vectors
+```
+
+En ambas colecciones se verificó `dimensions: 1536`,
+`same_chunk_retrieved: true` y distancia coseno prácticamente cero. Esta prueba
+local no consume OpenAI ni demuestra calidad ante una pregunta nueva.
+
+Muestra las colecciones persistidas, cantidades y metadatos; no genera vectores
+ni reindexa. Esto no es aún el servicio de consulta híbrida ni la respuesta JSON
+del chatbot. Las pruebas de indexación usan vectores simulados para comprobar
+persistencia, consulta vectorial, reutilización y separación entre modelos;
+no prueban calidad semántica del modelo real ni reemplazan los evals RAG.
+
+### Validación de la indexación
+
+Se ejecutó la ingesta real con `text-embedding-3-small` sobre el corpus actual:
+
+| Estrategia | Vectores persistidos | Tokens API en la primera indexación | Embeddings nuevos al repetir | Tokens API al repetir |
+|---|---:|---:|---:|---:|
+| Secciones | 18 | 2155 | 0 | 0 |
+| Tokens fijos | 24 | 2659 | 0 | 0 |
+| **Total** | **42** | **4814** | **0** | **0** |
+
+Las dos colecciones se reabrieron desde otro proceso con `ingest.status`.
+Se repitieron ambas ingestas sin acceso de red y se reutilizaron todos los
+registros. Los resúmenes actuales reflejan esa última ejecución (cero tokens),
+mientras esta tabla conserva el consumo observado en la creación inicial.
+
+La suite local tiene **8 pruebas aprobadas**: 3 de chunking, 2 del contrato de
+embeddings con respuestas simuladas y 3 de Chroma con vectores simulados.
+Se corrigió el cierre de clientes para liberar los archivos en Windows.
+`python -m pip check` no detectó dependencias incompatibles.
+Estos resultados comprueban integración y persistencia, no precision, recall
+ni groundedness, cuya evaluación sigue pendiente.
+
 ## Golden dataset
 
 Se prepararon [30 preguntas propuestas](evals/dataset.jsonl): 18 sobre un
@@ -262,8 +364,8 @@ revisadas por confirmación de la estudiante. Las 24 preguntas respondibles tien
 chunks esperados etiquetados y confirmados para ambas estrategias. Las 6 fuera
 de alcance conservan mapas de chunks vacíos para evaluar rechazo honesto.
 Se verificaron existencia de IDs, estrategias, versión del corpus, offsets y
-cobertura de las evidencias. Todavía no se ejecutaron métricas: faltan embeddings,
-índices, búsqueda y runner. Consultar [el procedimiento de revisión](evals/README.md).
+cobertura de las evidencias. Todavía no se ejecutaron métricas: faltan búsqueda
+híbrida, generación y runner. Consultar [el procedimiento de revisión](evals/README.md).
 
 Para inspeccionar una pregunta y sus chunks candidatos, sin modificar etiquetas:
 
