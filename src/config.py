@@ -17,6 +17,12 @@ class Settings:
     embedding_model: str
     chroma_path: Path = Path(__file__).resolve().parents[1] / "data/chroma"
 
+    def validate_generation(self) -> None:
+        if not self.openai_api_key:
+            raise ValueError("Completar OPENAI_API_KEY en .env")
+        if not self.openai_model:
+            raise ValueError("Completar OPENAI_MODEL en .env")
+
     def validate_embeddings(self) -> None:
         if self.embedding_provider != "openai":
             raise ValueError("EMBEDDING_PROVIDER debe ser openai")
@@ -26,12 +32,10 @@ class Settings:
             raise ValueError("Completar OPENAI_API_KEY en .env")
 
     def validate_credentials(self) -> None:
-        """Comprueba presencia de claves; no autenticación ni saldo."""
+        """Comprueba la clave del flujo activo; no autenticación ni saldo."""
         missing = []
         if not self.openai_api_key:
             missing.append("OPENAI_API_KEY")
-        if not self.gemini_api_key:
-            missing.append("GEMINI_API_KEY")
         if missing:
             raise ValueError("Completar en .env: " + ", ".join(missing))
 
@@ -58,4 +62,4 @@ if __name__ == "__main__":
         load_settings().validate_credentials()
     except ValueError as error:
         raise SystemExit(str(error)) from None
-    print("Claves configuradas. Conexión con las APIs todavía no verificada.")
+    print("Clave OpenAI configurada. Conexión con la API todavía no verificada.")

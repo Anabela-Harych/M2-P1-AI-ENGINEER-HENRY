@@ -1,4 +1,11 @@
-"""Inspección de evidencias y candidatos; no escribe ni aprueba etiquetas."""
+"""Inspecciona una pregunta del golden dataset y sus chunks candidatos.
+
+Lee dataset.jsonl y data/chunks/*.jsonl. Muestra la respuesta esperada,
+las evidencias y su superposición con cada chunk de ambas estrategias.
+No calcula precision/recall, no ejecuta el chatbot y no consume APIs.
+No modifica archivos ni aprueba etiquetas: sirve para revisión humana.
+Ejemplo: python -m evals.inspect_dataset --question HR04
+"""
 
 import argparse
 import json
@@ -8,11 +15,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def read_jsonl(path):
+    """Lee registros JSONL sin modificar su contenido."""
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
             if line.strip()]
 
 
 def main():
+    # Solo inspección: un solapamiento de caracteres no decide relevancia.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--question", required=True, help="Ejemplo: HR04")
     args = parser.parse_args()

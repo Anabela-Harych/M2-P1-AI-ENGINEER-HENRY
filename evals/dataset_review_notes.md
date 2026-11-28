@@ -1,18 +1,17 @@
-# Propuesta de revisión del golden dataset
+# Notas históricas de revisión del golden dataset
 
-Análisis asistido por IA. Por sí mismo no equivale a revisión humana ni aprueba etiquetas.
-Después de este análisis, la estudiante confirmó la revisión de respuestas,
-evidencias y respondibilidad de las 30 preguntas. Solo HR01 y HR02 tienen
-chunks esperados aprobados para ambas estrategias; las propuestas de chunks
-de los otros registros todavía requieren selección y revisión.
+Este archivo conserva el análisis asistido por IA que se utilizó durante la revisión.
+Las menciones a selecciones pendientes en el cuerpo corresponden a ese momento,
+no al estado actual. La estudiante confirmó después las 30 preguntas y los chunks
+de ambas estrategias para las 24 respondibles. Las 6 fuera de alcance conservan
+sus mapas de chunks vacíos. El estado vigente está en `dataset.jsonl`.
 
 Los candidatos se muestran por superposición de posiciones. Una coincidencia parcial puede aportar un hecho útil o solo unas letras: requiere lectura. No se ha aprobado una regla automática de relevancia. No confundir un conjunto mínimo suficiente con todos los chunks relevantes para precision/recall.
 
 ## Hallazgo prioritario
 
 MX01 se reformuló con confirmación de la estudiante para exigir gastos cubiertos
-en HR y procedimiento de rendición en Finance. La revisión de sus etiquetas y
-chunks sigue pendiente.
+en HR y procedimiento de rendición en Finance. Sus etiquetas de chunks ya fueron confirmadas posteriormente.
 
 ## HR03
 
@@ -38,7 +37,7 @@ chunks sigue pendiente.
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question HR03
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question HR03
 ```
 
 ## HR04
@@ -70,7 +69,7 @@ Si falto cuatro días por enfermedad, ¿a quién aviso, por dónde y cuándo pre
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question HR04
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question HR04
 ```
 
 ## HR05
@@ -101,7 +100,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question HR05
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question HR05
 ```
 
 ## HR06
@@ -128,7 +127,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question HR06
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question HR06
 ```
 
 ## IT01
@@ -159,7 +158,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question IT01
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question IT01
 ```
 
 ## IT02
@@ -190,7 +189,7 @@ Me robaron la notebook corporativa fuera de casa. ¿Qué tengo que hacer y en qu
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question IT02
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question IT02
 ```
 
 ## IT03
@@ -221,7 +220,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question IT03
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question IT03
 ```
 
 ## IT04
@@ -248,7 +247,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question IT04
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question IT04
 ```
 
 ## IT05
@@ -279,7 +278,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question IT05
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question IT05
 ```
 
 ## IT06
@@ -311,7 +310,7 @@ Cuando dejo Nubbix, ¿cuándo desactivan mis accesos y cuándo debo devolver el 
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question IT06
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question IT06
 ```
 
 ## FI01
@@ -342,7 +341,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question FI01
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question FI01
 ```
 
 ## FI02
@@ -368,7 +367,7 @@ Si cargo mi reintegro el día 26, ¿en qué ciclo se procesa?
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question FI02
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question FI02
 ```
 
 ## FI03
@@ -395,7 +394,7 @@ Quiero comprar una licencia SaaS de USD 1.000. ¿Quién debe aprobarla?
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question FI03
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question FI03
 ```
 
 ## FI04
@@ -421,7 +420,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question FI04
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question FI04
 ```
 
 ## FI05
@@ -452,7 +451,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question FI05
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question FI05
 ```
 
 ## FI06
@@ -483,7 +482,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question FI06
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question FI06
 ```
 
 ## MX01
@@ -517,7 +516,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question MX01
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question MX01
 ```
 
 ## MX02
@@ -550,7 +549,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question MX02
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question MX02
 ```
 
 ## MX03
@@ -583,7 +582,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question MX03
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question MX03
 ```
 
 ## MX04
@@ -616,7 +615,7 @@ Quiero trabajar 20 días consecutivos desde otro país y conectarme desde un caf
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question MX04
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question MX04
 ```
 
 ## MX05
@@ -654,7 +653,7 @@ Durante un viaje de trabajo falla mi equipo: ¿con quién coordino un reemplazo 
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question MX05
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question MX05
 ```
 
 ## MX06
@@ -687,7 +686,7 @@ Inspeccionar el texto completo en PowerShell:
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question MX06
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question MX06
 ```
 
 ## OS01
@@ -703,7 +702,7 @@ Sin chunks esperados para responder: confirmar la ausencia de información revis
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question OS01
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question OS01
 ```
 
 ## OS02
@@ -719,7 +718,7 @@ Sin chunks esperados para responder: confirmar la ausencia de información revis
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question OS02
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question OS02
 ```
 
 ## OS03
@@ -735,7 +734,7 @@ Sin chunks esperados para responder: confirmar la ausencia de información revis
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question OS03
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question OS03
 ```
 
 ## OS04
@@ -751,7 +750,7 @@ Sin chunks esperados para responder: confirmar la ausencia de información revis
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question OS04
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question OS04
 ```
 
 ## OS05
@@ -767,7 +766,7 @@ Sin chunks esperados para responder: confirmar la ausencia de información revis
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question OS05
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question OS05
 ```
 
 ## OS06
@@ -783,6 +782,6 @@ Sin chunks esperados para responder: confirmar la ausencia de información revis
 Inspeccionar el texto completo en PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evals.inspect --question OS06
+.\.venv\Scripts\python.exe -m evals.inspect_dataset --question OS06
 ```
 
