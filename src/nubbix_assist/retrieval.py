@@ -4,6 +4,7 @@ import math
 import re
 import unicodedata
 from dataclasses import dataclass
+from time import perf_counter
 
 from rank_bm25 import BM25Okapi
 
@@ -14,6 +15,7 @@ from src.nubbix_assist.vector_store import persistent_client
 
 
 def lexical_tokens(text: str) -> list[str]:
+    """Aplica la misma normalización a documentos y consultas para BM25."""
     normalized = unicodedata.normalize("NFKD", text.casefold())
     normalized = "".join(c for c in normalized if not unicodedata.combining(c))
     return re.findall(r"[^\W_]+", normalized, flags=re.UNICODE)
@@ -21,6 +23,7 @@ def lexical_tokens(text: str) -> list[str]:
 
 @dataclass(frozen=True)
 class RetrievalConfig:
+    """Parámetros compartidos por consulta y comparación de estrategias."""
     top_k: int = 5
     candidates: int = 10
     rrf_constant: int = 60
@@ -31,6 +34,7 @@ class RetrievalConfig:
 
 
 def reciprocal_rank_fusion(rankings: list[list[str]], constant: int = 60) -> list[dict]:
+    """Suma aportes por posición (desde 1); desempata por ID, no por score léxico."""
     if constant <= 0:
         raise ValueError("La constante RRF debe ser positiva")
     scores = {}
@@ -51,6 +55,9 @@ class HybridRetriever:
         self.config = config or RetrievalConfig()
         self.settings = settings
         self.embedder_factory = embedder_factory or (lambda: OpenAIEmbedder(settings))
+        # El buscador cierra su cliente propio; la caché inyectada pertenece al runner.
+        self._owns_embedder = embedder_factory is None
+        self._embedder = None
         if strategy not in {"sections", "fixed_tokens"}:
             raise ValueError("Estrategia inválida")
         default = ChunkingConfig(strategy, 200 if strategy == "sections" else 120,
@@ -102,7 +109,13 @@ class HybridRetriever:
             raise
 
     def close(self):
-        self.client.close()
+        """Libera Chroma y el cliente de embeddings creado por este buscador."""
+        try:
+            if self._embedder is not None:
+                self._embedder.client.close()
+                self._embedder = None
+        finally:
+            self.client.close()
 
     def __enter__(self):
         return self
@@ -110,7 +123,16 @@ class HybridRetriever:
     def __exit__(self, *_):
         self.close()
 
-    def search(self, question: str, mode: str = "hybrid") -> dict:
+    def search(self, question: str, mode: str = "hybrid", result_limit: int | None = None,
+               measure: bool = False) -> dict:
+        """Recupera chunks del índice existente; no modifica documentos ni vectores."""
+        # Instrumentación opcional: no agrega campos al resultado normal ni al JSON público.
+        started = perf_counter() if measure else 0
+        timings = {}
+        # EXTRA CREDIT: permite recuperar un pool mayor para re-ranking opcional.
+        limit = self.config.top_k if result_limit is None else result_limit
+        if not 0 < limit <= 2 * self.config.candidates:
+            raise ValueError("result_limit debe estar entre 1 y 2 * candidates")
         if mode not in {"bm25", "vector", "hybrid"}:
             raise ValueError("Modo inválido")
         tokens = lexical_tokens(question)
@@ -118,28 +140,46 @@ class HybridRetriever:
             raise ValueError("La pregunta debe contener palabras o números")
         lexical = []
         if mode in {"bm25", "hybrid"}:
+            stage = perf_counter() if measure else 0
+            # Etapa léxica: conservar solo candidatos con algún término compartido.
             scores = self.bm25.get_scores(tokens)
             query_terms = set(tokens)
             lexical = sorted(
                 [(cid, float(score)) for cid, score, terms in zip(self.ids, scores, self.tokenized)
                  if query_terms.intersection(terms) and math.isfinite(score)],
                 key=lambda item: (-item[1], item[0]))[:self.config.candidates]
+            if measure:
+                timings["bm25_ms"] = (perf_counter() - stage) * 1000
         vector = []
         api_tokens = 0
         if mode in {"vector", "hybrid"}:
-            embedded = self.embedder_factory().embed([question])
+            stage = perf_counter() if measure else 0
+            if self._owns_embedder:
+                if self._embedder is None:
+                    self._embedder = self.embedder_factory()
+                embedder = self._embedder
+            else:
+                embedder = self.embedder_factory()
+            embedded = embedder.embed([question])
             api_tokens = embedded.tokens_used
+            if measure:
+                timings["query_embedding_ms"] = (perf_counter() - stage) * 1000
+            stage = perf_counter() if measure else 0
             found = self.collection.query(
                 query_embeddings=embedded.vectors,
                 n_results=min(self.config.candidates, len(self.ids)),
                 include=["distances"])
             vector = sorted(zip(found["ids"][0], found["distances"][0]),
                             key=lambda item: (item[1], item[0]))
+            if measure:
+                timings["vector_search_ms"] = (perf_counter() - stage) * 1000
+        stage = perf_counter() if measure else 0
         lexical_ranks = {cid: i for i, (cid, _) in enumerate(lexical, 1)}
         vector_ranks = {cid: i for i, (cid, _) in enumerate(vector, 1)}
         bm25_scores = dict(lexical)
         distances = dict(vector)
         if mode == "hybrid":
+            # Etapa híbrida: combinar posiciones; no sumar BM25 y coseno directamente.
             ranked = reciprocal_rank_fusion([list(lexical_ranks), list(vector_ranks)],
                                             self.config.rrf_constant)
             score_type = "rrf"
@@ -150,7 +190,7 @@ class HybridRetriever:
             ranked = [dict(chunk_id=cid, score=1 - float(distance)) for cid, distance in vector]
             score_type = "cosine_similarity"
         results = []
-        for item in ranked[:self.config.top_k]:
+        for item in ranked[:limit]:
             cid = item["chunk_id"]
             if cid not in self.chunks:
                 raise ValueError("El buscador devolvió un ID ausente del índice")
@@ -158,8 +198,13 @@ class HybridRetriever:
                 **self.chunks[cid], score=item["score"],
                 bm25_rank=lexical_ranks.get(cid), vector_rank=vector_ranks.get(cid),
                 bm25_score=bm25_scores.get(cid), cosine_distance=distances.get(cid)))
-        return dict(user_question=question, mode=mode, collection=self.collection.name,
+        response = dict(user_question=question, mode=mode, collection=self.collection.name,
                     strategy_id=self.strategy_id, top_k=self.config.top_k,
                     candidates=self.config.candidates, rrf_constant=self.config.rrf_constant,
                     score_type=score_type, api_tokens_this_query=api_tokens,
                     results=results)
+        if measure:
+            timings["ranking_and_context_ms"] = (perf_counter() - stage) * 1000
+            timings["retrieval_total_ms"] = (perf_counter() - started) * 1000
+            response["timings_ms"] = timings
+        return response

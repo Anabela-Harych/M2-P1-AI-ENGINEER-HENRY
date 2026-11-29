@@ -1,8 +1,8 @@
 # Evaluaciones y revisión del dataset
 
 Este directorio separa la revisión humana, el cálculo de métricas y la ejecución
-de evaluaciones. **El runner actual mide retrieval; groundedness y rechazo
-honesto sobre todo el dataset todavía no se evalúan.**
+de evaluaciones. El runner mide retrieval y, con `--stage all`, generación,
+groundedness y rechazo honesto, en ambas estrategias.
 
 ## Qué hace cada archivo
 
@@ -11,7 +11,12 @@ honesto sobre todo el dataset todavía no se evalúan.**
 | `dataset.jsonl` | Golden dataset: preguntas, respuestas, evidencias y chunks esperados | No |
 | `inspect_dataset.py` | Muestra una pregunta y chunks candidatos para revisar sus etiquetas; no calcula métricas | No |
 | `retrieval_metrics.py` | Calcula precision, recall y promedios macro a partir de IDs | No |
-| `runner.py` | Consulta los dos índices, compara con el golden y guarda métricas por pregunta y estrategia | Sí en `hybrid`/`vector`; no en `bm25` |
+| `runner.py` | Coordina retrieval o evaluación completa y guarda los reportes | Según etapa y modo |
+| `stage_timings.py` | Mide ingesta nueva en Chroma temporal y tres consultas reales, con desglose por etapa | Embeddings de corpus/preguntas y generación; sin juez |
+| `reranking_comparison.py` | EXTRA CREDIT: compara RRF con cross-encoder y mide delta de precision/recall y latencia local | Embeddings de 24 preguntas; sin generador ni juez |
+| `query_expansion_comparison.py` | EXTRA CREDIT: compara original, ruido, reformulación y multi-query; conserva variantes sintéticas para revisión | Reformulador y embeddings; sin generador de respuestas ni juez |
+| `groundedness.py` | Juez que verifica cada afirmación contra sus fuentes citadas | Sí, excepto rechazos sin afirmaciones |
+| `generation_evaluation.py` | Ejecuta generación, agrega métricas de respaldo/rechazo y conserva checkpoints | Usa generador y juez |
 | `dataset_review_notes.md` | Notas históricas usadas en la revisión; el estado vigente está en el dataset | No |
 | `__init__.py` | Declara el paquete; no ejecuta evaluaciones | No |
 
@@ -87,6 +92,9 @@ seis fuera de alcance como excluidas. No calcula recall contra un conjunto vací
 | `--candidates` | 10 | Máximo de candidatos por buscador, al menos `top_k` |
 | `--rrf-constant` | 60 | Suavizado de posiciones en RRF |
 | `--output-dir` | `evals/results` | Carpeta de reportes; se reemplazan al repetir el mismo modo |
+| `--stage` | `retrieval` | `all` agrega generación, groundedness y rechazo |
+| `--workers` | 2 | Concurrencia de la evaluación completa, entre 1 y 4 |
+| `--resume` | Desactivado | Reanudar una evaluación completa compatible |
 
 BM25 se ejecuta sin consumo API con `--mode bm25`. `vector` está disponible,
 pero no se ejecutó para la tabla publicada. La caché de embeddings de preguntas
@@ -120,18 +128,69 @@ Los resultados medidos y la elección de secciones están en el README principal
 | `rrf_30/retrieval_hybrid_summary.json` y `..._details.jsonl` | Experimento conservado con RRF 30; mismos promedios observados |
 | `chat_answerable_trace.json` | Ejemplo real de respuesta con citas, retrieval y consumo del generador |
 | `chat_out_of_scope_trace.json` | Ejemplo real de rechazo, sin fuentes citadas |
+| `full_v2/full_hybrid_summary.json` | Métricas completas, modelos, hashes de ambos prompts y consumo |
+| `full_v2/full_hybrid_details.jsonl` | 60 casos: respuesta, retrieval, afirmaciones y veredictos del juez |
 
 Los resúmenes son JSON compactos y los detalles son JSONL, un registro por línea.
 Los reportes conservan el contenido de las ejecuciones; renombrar archivos no
 vuelve a ejecutar modelos. 48 registros son 24 preguntas por dos estrategias,
 no 48 preguntas independientes. Las trazas de chat son demostraciones puntuales.
 
-## Qué falta evaluar
+## Evaluación completa
 
-Groundedness requiere un juez que contraste afirmaciones con sus fuentes citadas.
-El rechazo honesto requiere ejecutar y medir los casos fuera de alcance con el
-generador. Por ahora los reportes indican `stage: retrieval_only`,
-`generation_evaluated: false`, `groundedness: null` y `rejection_accuracy: null`.
+```powershell
+.\.venv\Scripts\python.exe -m evals.runner --stage all --workers 2 --output-dir evals/results/full_v2
+```
+
+Ejecuta las 30 preguntas con cada estrategia. En esta etapa el modo es híbrido.
+El juez recibe cada afirmación y solo sus fuentes citadas, sin golden ni
+conocimiento externo. Clasifica `supported`, `unsupported` o `uncertain`.
+Supported requiere citas literales verificables; inciertas y no respaldadas
+cuentan cero. El código valida índices y que las citas sean textualmente reales.
+
+- **Groundedness por respuesta:** afirmaciones supported / afirmaciones generadas.
+- **Macro groundedness:** promedio entre respuestas con afirmaciones; rechazos
+  quedan en null, no reciben 100 %. Se informa cuántas preguntas se contestaron.
+- **Groundedness por afirmaciones:** respaldadas / total, agregadas entre respuestas.
+- **Rechazo correcto:** rechazos entre las seis preguntas fuera de alcance.
+- **Falso rechazo:** rechazo de una pregunta respondible según el golden.
+- **Exactitud de respondibilidad:** coincidencia entre decisión de responder y
+  etiqueta golden, sobre las 30 preguntas.
+
+El rechazo se obtiene de la salida estructurada `answerable`, no de buscar una
+frase particular en el texto. Un error de red, de esquema o del juez interrumpe
+la ejecución; no se transforma en un rechazo ni en un score positivo.
+
+Resultados observados con prompt de generación v2 y juez v1:
+
+| Estrategia | Groundedness macro | Afirmaciones supported | Rechazo fuera de alcance | Falsos rechazos |
+|---|---:|---:|---:|---:|
+| Secciones | 100,00 % | 40/40 | 6/6 | 1 (MX05) |
+| Tokens fijos | 97,83 % | 38/39 | 6/6 | 1 (MX05) |
+
+Ambas contestaron 23 de las 24 respondibles. En tokens fijos el juez observó un
+monto truncado en HR05. Los detalles conservan los casos problemáticos.
+Los dos modelos son `gpt-6-luna` en llamadas separadas; compartir modelo puede
+compartir sesgos. El juez mide respaldo, no completitud ni verdad externa.
+
+### Reanudar y conservar experimentos
+
+`full_hybrid_checkpoint.jsonl` se guarda localmente y está excluido de Git.
+Conserva cada caso terminado y un fingerprint de dataset, corpus, parámetros,
+colecciones, modelos y prompts. Para reanudar la misma configuración:
+
+```powershell
+.\.venv\Scripts\python.exe -m evals.runner --stage all --output-dir evals/results/full_v2 --resume
+```
+
+No repite casos ya terminados. Si se cambian los fingerprints, se exige una
+carpeta nueva. No hay garantía de cobro exactamente una vez para una llamada
+fallida antes de persistir el caso. El resumen separa el consumo exitoso de los
+casos conservados del consumo de embeddings en el proceso actual.
+
+Los reportes antiguos `retrieval_only` conservan `generation_evaluated: false`,
+`groundedness: null` y `rejection_accuracy: null` porque no midieron generación.
+Los reportes completos tienen `stage: full_pipeline` y métricas por estrategia.
 
 Las pruebas de `tests/` verifican código y contratos con datos simulados donde
-corresponde. No son el runner ni una medición de groundedness.
+corresponde. No son el runner ni una revisión humana del juez.

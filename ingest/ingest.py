@@ -11,6 +11,7 @@ from ingest.corpus import PROJECT_ROOT, load_corpus
 
 
 def main():
+    """Guarda chunks y reporte; solo --index habilita embeddings y persistencia."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--strategy", required=True, choices=["sections", "fixed_tokens"])
     parser.add_argument("--max-tokens", type=int)
@@ -20,6 +21,7 @@ def main():
     parser.add_argument("--corpus-dir", type=Path, default=PROJECT_ROOT / "data/corpus")
     parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "data/chunks")
     args = parser.parse_args()
+    # Los defaults identifican los mismos cortes usados al etiquetar el golden.
     fixed = args.strategy == "fixed_tokens"
     try:
         config = ChunkingConfig(

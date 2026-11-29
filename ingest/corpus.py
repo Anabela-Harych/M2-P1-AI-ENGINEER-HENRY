@@ -9,22 +9,26 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def digest(value: bytes) -> str:
+    """SHA256 de bytes: detecta cambios sin depender del nombre del archivo."""
     return hashlib.sha256(value).hexdigest()
 
 
 def stable_hash(value: object) -> str:
+    """Serialización canónica para IDs repetibles con la misma configuración."""
     return digest(json.dumps(value, ensure_ascii=False, sort_keys=True,
                              separators=(",", ":")).encode("utf-8"))
 
 
 @dataclass(frozen=True)
 class Document:
+    """Texto normalizado para offsets y hash calculado sobre los bytes originales."""
     source: str
     text: str
     source_sha256: str
 
 
 def load_corpus(directory: Path) -> tuple[list[Document], str]:
+    """Lee Markdown sin reescribirlo y devuelve documentos y versión del corpus."""
     paths = sorted(directory.glob("*.md"))
     if not paths:
         raise ValueError(f"No hay documentos Markdown en {directory}")

@@ -1,9 +1,10 @@
-"""Ejecuta la evaluación de retrieval en las dos estrategias de chunking.
+"""Ejecuta retrieval o la evaluación completa de ambas estrategias.
 
 Entrada: dataset revisado e índices persistentes compatibles de Chroma.
 Evalúa: precision y recall por pregunta y promedios macro sobre las respondibles.
 Modos: hybrid (RRF), bm25 y vector; usa el mismo top_k en ambas estrategias.
-Excluye: preguntas sin respuesta; no mide generación, groundedness ni rechazo.
+--stage retrieval: excluye preguntas sin respuesta de precision/recall.
+--stage all: genera sobre 30 preguntas y mide groundedness y rechazo por separado.
 Salida: retrieval_<modo>_summary.json y retrieval_<modo>_details.jsonl en evals/results/.
 Consumo: bm25 es local; vector/hybrid usan embeddings de preguntas, reutilizados
 en memoria entre estrategias. No vuelve a generar embeddings de documentos.
@@ -17,6 +18,7 @@ from contextlib import ExitStack
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
+from threading import Lock
 
 from openai import APIError
 
@@ -36,8 +38,13 @@ class QueryEmbeddingCache:
         self.cache = {}
         self.api_calls = 0
         self.tokens_used = 0
+        self.lock = Lock()
 
     def embed(self, texts):
+        with self.lock:
+            return self._embed_once(texts)
+
+    def _embed_once(self, texts):
         key = tuple(texts)
         if key in self.cache:
             return EmbeddingBatch(self.cache[key], 0)
@@ -48,6 +55,10 @@ class QueryEmbeddingCache:
         self.api_calls += 1
         self.tokens_used += result.tokens_used
         return result
+
+    def close(self):
+        if self.embedder is not None:
+            self.embedder.client.close()
 
 
 def load_dataset(path: Path) -> list[dict]:
@@ -138,25 +149,93 @@ def run_retrieval(rows, retrievers, mode="hybrid", progress=None):
     return summaries, details
 
 
+def run_full_evaluation(args, config, rows, settings, cache, retrievers, stack):
+    """Conecta generador y juez, ejecuta los casos y guarda evidencia y consumo."""
+    from evals.generation_evaluation import evaluate_all
+    from evals.groundedness import GroundednessJudge
+    from src.nubbix_assist.llm.openai import OpenAIGenerator
+
+    generator = stack.enter_context(OpenAIGenerator(settings))
+    judge = stack.enter_context(GroundednessJudge(settings))
+    identity = dict(dataset_sha256=digest(args.dataset.read_bytes()),
+                    corpus_fingerprint=rows[0]["corpus_fingerprint"], config=asdict(config),
+                    mode=args.mode, embedding_model=settings.embedding_model,
+                    generator_model=generator.model, generator_prompt_sha256=generator.prompt_hash,
+                    judge_model=judge.model, judge_prompt_sha256=judge.prompt_hash,
+                    collections={s: r.collection.name for s, r in retrievers.items()},
+                    evaluation_version=1)
+    for retriever in retrievers.values():
+        validate_expected_chunks(rows, retriever)
+    summaries, details = evaluate_all(
+        rows, retrievers, generator, judge,
+        args.output_dir / "full_hybrid_checkpoint.jsonl", identity,
+        workers=args.workers, resume=args.resume,
+        progress=lambda i, n, key: print(f"Completa: {i}/{n} ({key[0]} {key[1]})",
+                                        file=sys.stderr, flush=True))
+    usage = {}
+    for name in ("generation", "groundedness"):
+        called = [r[name] for r in details if r[name]["called_api"]]
+        usage[name] = dict(successful_calls=len(called), **{
+            token: sum(r["usage"].get(token) or 0 for r in called)
+            for token in ("input_tokens", "output_tokens", "total_tokens")})
+    report = dict(stage="full_pipeline", completed=True,
+                  created_at_utc=datetime.now(timezone.utc).isoformat(), **identity,
+                  questions_in_dataset=len(rows), strategy_runs=len(details),
+                  retrieval_evaluated_answerable=sum(r["answerable"] for r in rows),
+                  generation_evaluated=True, strategies=summaries,
+                  definitions=dict(groundedness="supported_claims / generated_claims; null for no claims",
+                                   rejection_accuracy="correct_rejections / out_of_scope_questions",
+                                   answerability_accuracy="predicted_answerable matches golden answerable"),
+                  shared_generator_judge_model=generator.model == judge.model,
+                  successful_call_usage_including_resumed_cases=usage,
+                  query_embeddings_current_process=dict(calls=cache.api_calls, tokens=cache.tokens_used),
+                  limitations=["LLM judge, not a human ground truth",
+                               "Groundedness does not measure completeness or answer correctness",
+                               "Refusals are excluded from groundedness and reported separately"])
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    (args.output_dir / "full_hybrid_summary.json").write_text(
+        json.dumps(report, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    (args.output_dir / "full_hybrid_details.jsonl").write_text("".join(
+        json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in details), encoding="utf-8")
+    for strategy, summary in summaries.items():
+        retrieval, generation = summary["retrieval"], summary["generation"]
+        print(f"{strategy}: precision={retrieval['macro_precision']:.4f}, "
+              f"recall={retrieval['macro_recall']:.4f}, "
+              f"groundedness={generation['macro_groundedness']}, "
+              f"rechazo={generation['correct_rejections']}/{generation['out_of_scope_questions']}, "
+              f"falsos_rechazos={generation['false_rejections']}")
+    print(f"Evaluación completa guardada en {args.output_dir}")
+
+
 def main():
+    """Selecciona la etapa solicitada: retrieval local/híbrido o evaluación completa."""
     # La consigna pide un runner por comando, separado de unittest.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=PROJECT_ROOT / "evals/dataset.jsonl")
     parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "evals/results")
     parser.add_argument("--mode", choices=["hybrid", "bm25", "vector"], default="hybrid")
+    parser.add_argument("--stage", choices=["retrieval", "all"], default="retrieval")
+    parser.add_argument("--workers", type=int, default=2, help="Concurrencia de evaluación completa, entre 1 y 4")
+    parser.add_argument("--resume", action="store_true", help="Reanudar evaluación completa compatible")
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--candidates", type=int, default=10)
     parser.add_argument("--rrf-constant", type=int, default=60)
     args = parser.parse_args()
+    if (args.stage == "all" and args.mode != "hybrid") or (args.resume and args.stage != "all"):
+        parser.error("La etapa all requiere modo hybrid; --resume solo se usa con all")
     try:
         config = RetrievalConfig(args.top_k, args.candidates, args.rrf_constant)
         rows = load_dataset(args.dataset)
         settings = load_settings()
         cache = QueryEmbeddingCache(lambda: OpenAIEmbedder(settings))
         with ExitStack() as stack:
+            stack.callback(cache.close)
             retrievers = {strategy: stack.enter_context(HybridRetriever(
                 settings, strategy, config=config, embedder_factory=lambda: cache))
                 for strategy in ("sections", "fixed_tokens")}
+            if args.stage == "all":
+                run_full_evaluation(args, config, rows, settings, cache, retrievers, stack)
+                return
             summaries, details = run_retrieval(
                 rows, retrievers, args.mode,
                 progress=lambda strategy, i, n, qid:
@@ -194,7 +273,7 @@ def main():
               f"recall={result['macro_recall']:.4f}, preguntas={result['questions']}")
     print(f"API: {cache.api_calls} llamadas de embeddings, {cache.tokens_used} tokens")
     print(f"Resultados: {summary_path} y {details_path}")
-    print("Groundedness y rechazo honesto: todavía no evaluados.")
+    print("Esta ejecución mide solo retrieval; para groundedness y rechazo usar --stage all.")
 
 
 if __name__ == "__main__":

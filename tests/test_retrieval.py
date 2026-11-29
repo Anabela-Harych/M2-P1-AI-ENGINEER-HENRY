@@ -3,7 +3,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from ingest.chunking import ChunkingConfig, chunk_document
 from ingest.corpus import PROJECT_ROOT, load_corpus
@@ -64,6 +64,14 @@ class RetrievalIntegrationTests(unittest.TestCase):
             self.assertEqual(hybrid["results"][0]["vector_rank"], 1)
             self.assertEqual(hybrid["api_tokens_this_query"], 4)
             self.assertLessEqual(len(hybrid["results"]), 5)
+            self.assertNotIn("timings_ms", hybrid)
+            measured = retriever.search("matrimonio", "hybrid", measure=True)
+            self.assertEqual([c["chunk_id"] for c in measured["results"]],
+                             [c["chunk_id"] for c in hybrid["results"]])
+            timings = measured["timings_ms"]
+            self.assertTrue(all(value >= 0 for value in timings.values()))
+            self.assertGreaterEqual(timings["retrieval_total_ms"],
+                sum(timings[key] for key in ("bm25_ms", "query_embedding_ms", "vector_search_ms", "ranking_and_context_ms")))
             self.assertEqual(len({r["chunk_id"] for r in hybrid["results"]}), len(hybrid["results"]))
             vector = retriever.search("casamiento", "vector")
             self.assertEqual(vector["results"][0]["chunk_id"], self.expected)
@@ -80,6 +88,17 @@ class RetrievalIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "incompleto"):
             HybridRetriever(self.settings, "sections", embedder_factory=factory)
         factory.assert_not_called()
+
+    def test_owned_embedding_client_is_reused_and_closed(self):
+        with patch("src.nubbix_assist.retrieval.OpenAIEmbedder") as constructor:
+            embedder = constructor.return_value
+            embedder.embed.return_value = EmbeddingBatch([[1.0, 0.0]], 4)
+            with HybridRetriever(self.settings, "sections") as retriever:
+                retriever.search("matrimonio")
+                retriever.search("casamiento")
+                constructor.assert_called_once()
+                embedder.client.close.assert_not_called()
+            embedder.client.close.assert_called_once()
 
 
 if __name__ == "__main__":

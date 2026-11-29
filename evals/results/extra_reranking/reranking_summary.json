@@ -1,0 +1,85 @@
+{
+  "extra_credit": true,
+  "completed": true,
+  "timestamp": "2026-11-28T20:48:29.012024+00:00",
+  "model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+  "model_file": "onnx/model_quint8_avx2.onnx",
+  "model_sha256": "6c2513767fb63d008a4377bef7a7a3555433d9436342bb53e35a3a72ffc52d4b",
+  "dataset_sha256": "69e2e52f1680beced015d37a0dbf94bc3e9c6fc58de5689fe2bf9618a0e5f834",
+  "corpus_fingerprint": "d3748bd5a384ada01ef866b3937eac2f73361f765b6c9732faad25a147082ded",
+  "top_k": 5,
+  "reranking_pool": 10,
+  "candidates_per_search": 10,
+  "rrf_constant": 60,
+  "backend": "ONNX Runtime CPU, quint8 AVX2, 2 threads, batch 4, max_length 512, longest_first truncation",
+  "environment": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD"
+  },
+  "model_load_ms": 1598.113200001535,
+  "query_embedding_calls": 24,
+  "query_embedding_tokens": 612,
+  "latency_scope": "Single pass after model warmup; query embeddings precached, network and model loading excluded. Paired retrieval reused: reranked latency = retrieval + cross-encoder. Not a production benchmark.",
+  "excluded_out_of_scope": 6,
+  "strategies": {
+    "sections": {
+      "baseline": {
+        "questions": 24,
+        "macro_precision": 0.25,
+        "macro_recall": 1.0
+      },
+      "reranked": {
+        "questions": 24,
+        "macro_precision": 0.25,
+        "macro_recall": 1.0
+      },
+      "delta_precision": 0.0,
+      "delta_recall": 0.0,
+      "baseline_local_latency": {
+        "mean_ms": 3.8935749992864053,
+        "p50_ms": 3.3198000019183382,
+        "p95_ms": 6.906714996148365
+      },
+      "additional_latency": {
+        "mean_ms": 1538.7353833327022,
+        "p50_ms": 1465.5369500032975,
+        "p95_ms": 1918.9007150052928
+      },
+      "reranked_local_latency": {
+        "mean_ms": 1542.6289583319885,
+        "p50_ms": 1468.524800002342,
+        "p95_ms": 1923.2076199958099
+      }
+    },
+    "fixed_tokens": {
+      "baseline": {
+        "questions": 24,
+        "macro_precision": 0.3166666666666667,
+        "macro_recall": 0.9166666666666666
+      },
+      "reranked": {
+        "questions": 24,
+        "macro_precision": 0.3416666666666667,
+        "macro_recall": 0.9722222222222222
+      },
+      "delta_precision": 0.024999999999999967,
+      "delta_recall": 0.05555555555555558,
+      "baseline_local_latency": {
+        "mean_ms": 3.5166791664475263,
+        "p50_ms": 3.273750000516884,
+        "p95_ms": 4.150809998827754
+      },
+      "additional_latency": {
+        "mean_ms": 1347.6539541673749,
+        "p50_ms": 1289.4652000031783,
+        "p95_ms": 1617.5414399993315
+      },
+      "reranked_local_latency": {
+        "mean_ms": 1351.1706333338225,
+        "p50_ms": 1292.9789499976323,
+        "p95_ms": 1621.505050003907
+      }
+    }
+  }
+}

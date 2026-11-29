@@ -11,6 +11,7 @@ from src.nubbix_assist.llm.schema import GeneratedAnswer, GenerationResult, buil
 
 
 class OpenAIGenerator:
+    """Usa prompt externo y esquema estricto; no recibe respuestas del golden."""
     def __init__(self, settings, prompt_path: Path | None = None):
         settings.validate_generation()
         self.model = settings.openai_model
@@ -34,6 +35,7 @@ class OpenAIGenerator:
         self.close()
 
     def generate(self, question: str, chunks: list[dict]) -> GenerationResult:
+        """Genera desde el contexto o rechaza sin API cuando no hay fragmentos."""
         if not question.strip():
             raise ValueError("La pregunta no puede estar vacía")
         if not chunks:

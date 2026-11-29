@@ -1,0 +1,419 @@
+{
+  "scope": "Human confirmation of intent preservation in original/noisy/rewritten/alternative queries; no change to golden labels or measured artifacts.",
+  "variants_sha256": "a9f537bd0a3b79cb50ea7a23f2bf848d8bf81d77c4a6ecc66b6d4f9eb5388c1f",
+  "reviews": [
+    {
+      "question_id": "HR01",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student confirmed the displayed HR01–HR03 block."
+    },
+    {
+      "question_id": "HR02",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student confirmed the displayed HR01–HR03 block."
+    },
+    {
+      "question_id": "HR03",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student confirmed the displayed HR01–HR03 block."
+    },
+    {
+      "question_id": "HR04",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "HR05",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "HR06",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "IT01",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "IT02",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "IT03",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "IT04",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "IT05",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "IT06",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "FI01",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "FI02",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "FI03",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "FI04",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "FI05",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "FI06",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "MX01",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "MX02",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "MX03",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "MX04",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "MX05",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    },
+    {
+      "question_id": "MX06",
+      "status": "confirmed_by_student",
+      "reviewed_on": "2026-11-29",
+      "checks": [
+        "intent_preserved",
+        "conditions_preserved",
+        "no_added_facts"
+      ],
+      "confirmation": "Student explicitly confirmed all variants after receiving the complete review and wording observations for IT03, FI05 and MX04."
+    }
+  ],
+  "pending_question_ids": [],
+  "assistant_analysis": [
+    {
+      "question_id": "HR01",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva ocho meses de antigüedad, cantidad de vacaciones y anticipación.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "HR02",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva exámenes universitarios y ambos límites: por año y por examen.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "HR03",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva mínimo mensual de presencialidad y quién lo define.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "HR04",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva cuatro días de enfermedad, destinatario del aviso, canal y plazo del certificado.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "HR05",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva beneficio de cumpleaños y coordinación del tiempo libre.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "HR06",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva feriado nacional en home office y la consulta sobre compensar horas.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "IT01",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva acceso a Producción, solicitud y aprobador.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "IT02",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva robo de notebook corporativa fuera del domicilio, acciones y plazo.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "IT03",
+      "status": "needs_wording_attention",
+      "note": "Conserva Google Workspace, vencimiento y compartir por Slack. En la alternativa, extensión es menos precisa que longitud, aunque el contexto de contraseñas mantiene la interpretación.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "IT04",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva frecuencia de backups y retención de bases productivas.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "IT05",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva criticidad, canal del incidente y SLA de primera respuesta.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "IT06",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva salida de Nubbix, baja de accesos y devolución del equipo.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "FI01",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva tope diario de comidas corporativas en viajes y comprobantes.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "FI02",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva día 26 y ciclo de procesamiento.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "FI03",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva licencia SaaS, USD 1.000 y autorización.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "FI04",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva software y USD 2.500.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "FI05",
+      "status": "needs_wording_attention",
+      "note": "Conserva pago salarial y descarga del recibo. Comprobante es más amplio que recibo; revisar esa equivalencia en el contexto de salario.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "FI06",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva datos de facturas de proveedores y la condición negativa de no coincidencia con la orden.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "MX01",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva cobertura del crédito anual, monto, procedimiento y plazo para rendir un curso.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "MX02",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva cobertura y la negación: curso sin relación con la función.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "MX03",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva monto de home office y fecha de pago salarial que lo incluye.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "MX04",
+      "status": "needs_wording_attention",
+      "note": "Conserva 20 días consecutivos, otro país, café y autorizaciones. La corrección cambia medida a medidas: no afirma una cantidad, pero amplía levemente la formulación; revisar.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "MX05",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva viaje laboral, falla, reemplazo temporal, dónde rendir, comprobantes y la condición si corresponde reintegro; no presupone cobertura.",
+      "analyzed_on": "2026-11-29"
+    },
+    {
+      "question_id": "MX06",
+      "status": "intent_preserved_in_assistant_analysis",
+      "note": "Conserva mínimo presencial y si home office impide el bono por desempeño.",
+      "analyzed_on": "2026-11-29"
+    }
+  ],
+  "overall_status": "all_confirmed_by_student",
+  "confirmation_scope": "Intent equivalence of noisy, rewritten and alternative queries to their original golden questions, including the noted wording differences. Historical measured artifacts remain unchanged."
+}

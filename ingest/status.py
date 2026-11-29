@@ -8,6 +8,7 @@ from src.nubbix_assist.vector_store import persistent_client
 
 
 def main():
+    """Inspecciona lo persistido; la prueba con un vector guardado no mide retrieval."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-vectors", action="store_true",
                         help="Mostrar dimensión y probar recuperación con un vector guardado")

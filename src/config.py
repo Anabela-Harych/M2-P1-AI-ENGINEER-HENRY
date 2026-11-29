@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 
 @dataclass(frozen=True)
 class Settings:
+    """Configuración local; las claves quedan fuera de su representación de texto."""
     openai_api_key: str = field(repr=False)
     gemini_api_key: str = field(repr=False)
     openai_model: str
@@ -16,6 +17,7 @@ class Settings:
     embedding_provider: str
     embedding_model: str
     chroma_path: Path = Path(__file__).resolve().parents[1] / "data/chroma"
+    judge_model: str = ""
 
     def validate_generation(self) -> None:
         if not self.openai_api_key:
@@ -41,6 +43,7 @@ class Settings:
 
 
 def load_settings() -> Settings:
+    """Carga .env sin sobreescribir variables del proceso y resuelve rutas locales."""
     root = Path(__file__).resolve().parents[1]
     load_dotenv(root / ".env", override=False)
     chroma_path = Path(os.getenv("CHROMA_PATH", "data/chroma").strip() or "data/chroma")
@@ -54,6 +57,7 @@ def load_settings() -> Settings:
         embedding_provider=os.getenv("EMBEDDING_PROVIDER", "openai").strip(),
         embedding_model=os.getenv("EMBEDDING_MODEL", "text-embedding-3-small").strip(),
         chroma_path=chroma_path,
+        judge_model=os.getenv("JUDGE_MODEL", os.getenv("OPENAI_MODEL", "")).strip(),
     )
 
 

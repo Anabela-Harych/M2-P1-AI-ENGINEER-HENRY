@@ -1,0 +1,91 @@
+{
+  "extra_credit": true,
+  "completed": true,
+  "timestamp": "2026-11-28T21:01:17.194790+00:00",
+  "dataset_sha256": "69e2e52f1680beced015d37a0dbf94bc3e9c6fc58de5689fe2bf9618a0e5f834",
+  "variants_sha256": "a9f537bd0a3b79cb50ea7a23f2bf848d8bf81d77c4a6ecc66b6d4f9eb5388c1f",
+  "corpus_fingerprint": "d3748bd5a384ada01ef866b3937eac2f73361f765b6c9732faad25a147082ded",
+  "model": "gpt-6-luna",
+  "prompt_sha256": "9f3bd8fa265bf074f1197385d6bb205957f4743dadc49e3096d20a55f93b8a0e",
+  "labeling_status": "synthetic_inherited_not_human_reviewed",
+  "limitation": "Controlled spelling stress test with inherited golden labels, not independently human-reviewed. Rewriting can change intent; variants are public for inspection. No generation/groundedness claims.",
+  "top_k": 5,
+  "candidates_per_search": 10,
+  "rrf_constant": 60,
+  "multi_query": "Deduplicated noisy + rewritten + alternative; top-10 hybrid per query fused with equal-weight RRF, then top-5.",
+  "rewrite_calls_total": 24,
+  "rewrite_calls_this_run": 24,
+  "rewrite_usage": {
+    "input_tokens": 4587,
+    "output_tokens": 3178,
+    "total_tokens": 7765
+  },
+  "mean_rewrite_api_ms": 2061.355341666058,
+  "embedding_calls_this_run": 76,
+  "embedding_tokens_this_run": 1974,
+  "embedding_precache_wall_ms": 29502.365400010603,
+  "latency_scope": "Rewrite latency includes API. Retrieval timings exclude query embeddings via shared precache; sequential single pass, no end-to-end latency claim. Extra embedding network cost is reported separately.",
+  "excluded_out_of_scope": 6,
+  "strategies": {
+    "sections": {
+      "original": {
+        "questions": 24,
+        "macro_precision": 0.25,
+        "macro_recall": 1.0,
+        "mean_local_retrieval_ms": 2.499937500639741
+      },
+      "noisy": {
+        "questions": 24,
+        "macro_precision": 0.25,
+        "macro_recall": 1.0,
+        "mean_local_retrieval_ms": 2.0594791658368194
+      },
+      "rewrite": {
+        "questions": 24,
+        "macro_precision": 0.25,
+        "macro_recall": 1.0,
+        "mean_local_retrieval_ms": 2.1153375006785304,
+        "delta_precision_vs_noisy": 0.0,
+        "delta_recall_vs_noisy": 0.0
+      },
+      "multi_query": {
+        "questions": 24,
+        "macro_precision": 0.25,
+        "macro_recall": 1.0,
+        "mean_local_retrieval_ms": 6.051374999515247,
+        "delta_precision_vs_noisy": 0.0,
+        "delta_recall_vs_noisy": 0.0
+      }
+    },
+    "fixed_tokens": {
+      "original": {
+        "questions": 24,
+        "macro_precision": 0.3166666666666667,
+        "macro_recall": 0.9166666666666666,
+        "mean_local_retrieval_ms": 2.0350124996184604
+      },
+      "noisy": {
+        "questions": 24,
+        "macro_precision": 0.30833333333333335,
+        "macro_recall": 0.8958333333333334,
+        "mean_local_retrieval_ms": 1.9295083329780027
+      },
+      "rewrite": {
+        "questions": 24,
+        "macro_precision": 0.3166666666666667,
+        "macro_recall": 0.9166666666666666,
+        "mean_local_retrieval_ms": 1.974079167363622,
+        "delta_precision_vs_noisy": 0.00833333333333336,
+        "delta_recall_vs_noisy": 0.02083333333333326
+      },
+      "multi_query": {
+        "questions": 24,
+        "macro_precision": 0.33333333333333337,
+        "macro_recall": 0.9513888888888888,
+        "mean_local_retrieval_ms": 6.178170834876558,
+        "delta_precision_vs_noisy": 0.025000000000000022,
+        "delta_recall_vs_noisy": 0.05555555555555547
+      }
+    }
+  }
+}

@@ -119,13 +119,17 @@ contrato público devuelve un mensaje fijo con `chunks_related: []`. Si el conte
 está vacío se rechaza sin llamar al generador. Las trazas opcionales guardan
 afirmaciones internas, hash del prompt, parámetros, respuesta y consumo.
 
-Validar un ID no demuestra respaldo semántico: falta el juez de groundedness.
+El prompt se simplificó en la versión 2 conservando el esquema y las reglas de
+evidencia, citas y rechazo. Las trazas guardadas corresponden a la versión usada
+en su ejecución, identificada por hash; no se regeneraron al editar el prompt.
+
+Validar un ID no demuestra respaldo semántico: el juez evalúa esa relación.
 Se probaron matrimonio y acumulación de vacaciones, con respuesta citada y rechazo,
 respectivamente. Son ejemplos puntuales, no una evaluación de todo el dataset.
 
 ## Verificaciones y límites
 
-Las **23 pruebas técnicas** comprueban chunking, contrato de embeddings,
+Las pruebas técnicas del pipeline base comprueban chunking, contrato de embeddings,
 persistencia, ranking, métricas, esquema de generación y citas. Usan vectores o
 respuestas simuladas donde corresponde; se ejecutaron además los comandos
 reales de ingesta, consulta y runner. No se detectaron conflictos con `pip check`.
@@ -136,8 +140,40 @@ el efecto individual del tamaño, la estructura o el solapamiento. No existe un
 conjunto independiente de prueba para afirmar generalización. Omitir un chunk
 relevante repetido no implica necesariamente perder un hecho de la respuesta.
 
-Faltan el prompt y modelo juez, evaluar groundedness y rechazo honesto sobre
-el dataset, y probar la instalación completa desde un clon limpio.
+## Juez y evaluación completa
+
+Se usa `JUDGE_MODEL=gpt-6-luna` con `prompts/groundedness.yaml`, en una llamada
+separada del generador. Se comparten proveedor y modelo, no el prompt ni una
+conversación. El juez recibe afirmaciones y únicamente sus chunks citados,
+sin respuesta esperada. No se usa la etiqueta golden para decidir groundedness.
+
+Cada afirmación se clasifica supported, unsupported o uncertain. Supported
+exige extractos literales cuyo texto e ID se validan contra las fuentes citadas.
+Groundedness macro promedia la proporción de afirmaciones respaldadas entre
+respuestas no vacías. Las respuestas rechazadas tienen score nulo; se reportan
+por separado, incluidas las falsas negativas sobre preguntas respondibles.
+
+Se ejecutaron 60 casos: 30 preguntas por dos estrategias. Secciones obtuvo
+100 % macro (40/40 afirmaciones), tokens fijos 97,83 % macro (38/39 afirmaciones,
+97,44 % agregadas por afirmación). Ambas rechazaron correctamente los seis
+casos fuera del corpus, y ambas rechazaron MX05 pese a ser respondible según
+las etiquetas. La cobertura fue 23/24 respondibles y la exactitud de
+respondibilidad 29/30. No se editaron etiquetas tras observar los resultados.
+
+El juez observó en HR05 con tokens fijos un bono truncado a $20; se mantiene
+como error documentado. Estos resultados refuerzan usar secciones, pero no
+garantizan ausencia de errores fuera de este dataset. Compartir modelo entre
+generador y juez puede introducir sesgo; se recomienda inspeccionar sus veredictos.
+
+El runner completo usa dos trabajadores, hasta cuatro por parámetro. Mantiene
+una caché de embeddings de preguntas protegida frente a concurrencia. Cada
+caso se persiste en un checkpoint excluido de Git; reanudar exige fingerprints
+idénticos de corpus, dataset, parámetros, modelos, prompts y colecciones.
+Los errores impiden publicar un resumen completo, no cuentan como rechazos.
+
+Consumo de la ejecución completa: 30 embeddings de preguntas (710 tokens),
+60 generaciones (81.734 tokens) y 46 llamadas al juez (45.107 tokens).
+Los rechazos sin afirmaciones no llamaron al juez. No se reindexó el corpus.
 
 Referencias de implementación: [tiktoken](https://github.com/openai/tiktoken),
 [Chroma](https://docs.trychroma.com/docs/collections/configure),

@@ -10,17 +10,20 @@ from src.config import Settings
 
 @dataclass(frozen=True)
 class EmbeddingBatch:
+    """Vectores en el mismo orden que los textos y consumo informado por la API."""
     vectors: list[list[float]]
     tokens_used: int
 
 
 class OpenAIEmbedder:
+    """Adaptador de embeddings; su propietario cierra `client` al terminar."""
     def __init__(self, settings: Settings):
         settings.validate_embeddings()
         self.model = settings.embedding_model
         self.client = OpenAI(api_key=settings.openai_api_key, timeout=60, max_retries=0)
 
     def embed(self, texts: list[str]) -> EmbeddingBatch:
+        """Convierte un lote y rechaza vectores incompletos, nulos o no finitos."""
         if not texts or any(not text.strip() for text in texts):
             raise ValueError("Se necesitan textos no vacíos para generar embeddings")
         response = self.client.embeddings.create(

@@ -1,0 +1,89 @@
+{
+  "completed": true,
+  "created_at_utc": "2026-11-29T21:44:51.533834+00:00",
+  "strategy": "sections",
+  "config": {
+    "top_k": 5,
+    "candidates": 10,
+    "rrf_constant": 60
+  },
+  "corpus_fingerprint": "d3748bd5a384ada01ef866b3937eac2f73361f765b6c9732faad25a147082ded",
+  "dataset_sha256": "69e2e52f1680beced015d37a0dbf94bc3e9c6fc58de5689fe2bf9618a0e5f834",
+  "embedding_model": "text-embedding-3-small",
+  "generator_model": "gpt-6-luna",
+  "generator_prompt_sha256": "79b171bdf4c4391da2c1c3493d2d20c430641a8ad2fa92e77e96bdb4d2188ffe",
+  "environment": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD"
+  },
+  "read_corpus_ms": 5.708999990019947,
+  "ingestion": {
+    "sections": {
+      "config": {
+        "strategy": "sections",
+        "max_tokens": 200,
+        "overlap_tokens": 0,
+        "encoding": "cl100k_base",
+        "version": 1
+      },
+      "chunks": 18,
+      "chunking_ms": 1553.1208000029437,
+      "new_embeddings": 18,
+      "embedding_tokens": 2155,
+      "timings_ms": {
+        "document_embedding_ms": 3010.0085999874864,
+        "persist_ms": 194.53119998797774,
+        "index_total_ms": 5222.6208000211045,
+        "index_other_ms": 2018.0810000456404
+      }
+    },
+    "fixed_tokens": {
+      "config": {
+        "strategy": "fixed_tokens",
+        "max_tokens": 120,
+        "overlap_tokens": 24,
+        "encoding": "cl100k_base",
+        "version": 1
+      },
+      "chunks": 24,
+      "chunking_ms": 24.730399978579953,
+      "new_embeddings": 24,
+      "embedding_tokens": 2659,
+      "timings_ms": {
+        "document_embedding_ms": 1341.4840000041295,
+        "persist_ms": 178.53970002033748,
+        "index_total_ms": 1627.7810000174213,
+        "index_other_ms": 107.75729999295436
+      }
+    }
+  },
+  "query_samples": 3,
+  "mean_query_timings_ms": {
+    "generator_setup_ms": 8.354700005535657,
+    "index_open_ms": 271.2636000069324,
+    "bm25_ms": 2.285233339838063,
+    "query_embedding_ms": 629.9271000025328,
+    "vector_search_ms": 4.973033336379255,
+    "ranking_and_context_ms": 0.14523332356475294,
+    "retrieval_total_ms": 637.4591666584214,
+    "generation_ms": 2861.6177999938373,
+    "total_ms": 3808.562433337405,
+    "cleanup_and_other_ms": 29.867166672678042
+  },
+  "usage": {
+    "document_embedding_tokens": 4814,
+    "query_embedding_tokens": 76,
+    "generation": {
+      "input_tokens": 3820,
+      "output_tokens": 557,
+      "total_tokens": 4377
+    }
+  },
+  "limitations": [
+    "Single run per strategy for indexing; three distinct sequential queries, no warmup or load test.",
+    "Ingestion excludes CLI startup, writing chunk/report files; corpus read is shared, chunking includes tokenizer loading.",
+    "Embedding and generation stages include API/network; local stages do not. Total query excludes Python startup and UI rendering.",
+    "retrieval_total_ms contains BM25, embedding, vector search and ranking: do not add it again to its components.",
+    "No judge or extras in this measurement; historical quality reports were not overwritten."
+  ]
+}

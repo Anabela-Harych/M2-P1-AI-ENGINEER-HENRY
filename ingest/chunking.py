@@ -10,6 +10,7 @@ from ingest.corpus import Document, stable_hash
 
 @dataclass(frozen=True)
 class ChunkingConfig:
+    """Define corte y solapamiento; su hash identifica el etiquetado por estrategia."""
     strategy: str
     max_tokens: int
     overlap_tokens: int = 0
@@ -30,6 +31,7 @@ class ChunkingConfig:
 
 
 def section_spans(text: str) -> list[tuple[int, int, str]]:
+    """Delimita secciones Markdown y conserva título y preámbulo en la primera."""
     headings = list(re.finditer(r"^##[ \t]+(.+)$", text, re.MULTILINE))
     if not headings:
         return [(0, len(text), "Documento completo")]
@@ -79,6 +81,7 @@ def token_windows(text: str, config: ChunkingConfig):
 
 def chunk_document(document: Document, config: ChunkingConfig,
                    corpus_fingerprint: str) -> list[dict]:
+    """Genera contenido, intervalos e IDs trazables para una única fuente."""
     sections = section_spans(document.text)
     ranges = []
     if config.strategy == "fixed_tokens":

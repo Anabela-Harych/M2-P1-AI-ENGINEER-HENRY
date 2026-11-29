@@ -1,0 +1,2 @@
+# EXTRA CREDIT: dependencias opcionales para la interfaz; instalar después de requirements.txt.
+streamlit==1.67.0

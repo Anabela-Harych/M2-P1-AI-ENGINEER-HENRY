@@ -26,7 +26,11 @@ class IndexingTests(unittest.TestCase):
         self.embedder.embed.return_value = EmbeddingBatch([[1.0, 0.0], [0.0, 1.0]], 20)
 
     def test_persistence_reuse_and_query_without_reindexing(self):
-        report = index_chunks(self.chunks, self.settings, lambda: self.embedder)
+        report = index_chunks(self.chunks, self.settings, lambda: self.embedder, measure=True)
+        timings = report["timings_ms"]
+        self.assertTrue(all(value >= 0 for value in timings.values()))
+        self.assertAlmostEqual(timings["index_total_ms"], timings["document_embedding_ms"] +
+                               timings["persist_ms"] + timings["index_other_ms"])
         self.assertEqual(report["new_embeddings"], 2)
         self.assertEqual(report["api_tokens_this_run"], 20)
         client = persistent_client(self.settings.chroma_path)
@@ -59,6 +63,12 @@ class IndexingTests(unittest.TestCase):
                           documents=["Contenido modificado"], embeddings=[[1.0, 0.0]])
         with self.assertRaisesRegex(ValueError, "incompatible"):
             index_chunks(self.chunks, self.settings, lambda: self.embedder)
+
+    def test_embedding_client_closed_when_provider_fails(self):
+        self.embedder.embed.side_effect = ValueError("Proveedor falló")
+        with self.assertRaisesRegex(ValueError, "Proveedor falló"):
+            index_chunks(self.chunks, self.settings, lambda: self.embedder)
+        self.embedder.client.close.assert_called_once()
 
 
 if __name__ == "__main__":

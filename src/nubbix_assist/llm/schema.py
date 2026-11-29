@@ -6,12 +6,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 
+# Una afirmación factual y los IDs del contexto que el modelo cita.
 class Claim(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     text: str = Field(min_length=1)
     citation_ids: list[str] = Field(min_length=1)
 
 
+# Salida interna del LLM; el cliente recibe el JSON construido posteriormente.
 class GeneratedAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     answerable: bool
@@ -21,11 +23,16 @@ class GeneratedAnswer(BaseModel):
 
 @dataclass(frozen=True)
 class GenerationResult:
+    """Separa el contrato público de la traza de auditoría y consumo."""
     response: dict
     trace: dict
 
 
 def build_response(question: str, chunks: list[dict], generated: GeneratedAnswer) -> dict:
+    """Valida consistencia e IDs, inserta citas y adjunta solo sus fuentes reales.
+
+    La pertenencia de un ID no demuestra respaldo semántico; eso lo evalúa el juez.
+    """
     ids = [c["chunk_id"] for c in chunks]
     if len(ids) != len(set(ids)):
         raise ValueError("El contexto contiene IDs duplicados")

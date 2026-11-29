@@ -10,6 +10,7 @@ from src.nubbix_assist.retrieval import HybridRetriever, RetrievalConfig
 
 
 def main():
+    """Publica un diagnóstico de búsqueda; no es el contrato JSON del chatbot."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--question", required=True)
     parser.add_argument("--strategy", choices=["sections", "fixed_tokens"], required=True)
