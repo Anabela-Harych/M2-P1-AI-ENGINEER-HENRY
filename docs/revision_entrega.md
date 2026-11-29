@@ -73,8 +73,8 @@ la estudiante confirmó su equivalencia de intención (24/24) el 29/11/2026 en
 - El pipeline base se probó en un clon local aislado con entorno nuevo; los extras se comprobaron después en el entorno de trabajo. No se afirma un clon limpio posterior de todos los extras.
 - La estudiante informó haber probado manualmente la UI; también existe la comprobación con respuestas simuladas.
 - `.env`, `.venv/`, `data/chroma/`, `data/models/` y checkpoints locales están excluidos de Git.
-- La síntesis de IA está en `docs/uso_ia.md`, aún excluida de Git por decisión de la estudiante. Debe incluirse en la entrega por el medio elegido.
-- Hay cambios locales pendientes de commit. Falta publicar la versión final y comprobar acceso público y contenido del repositorio después del push.
+- La síntesis de IA está incluida en `docs/uso_ia.md` y enlazada desde el README, por confirmación de la estudiante.
+- La implementación quedó registrada en el commit `b10f5ce`. La publicación y el acceso público deben comprobarse después del push; los commits posteriores se consultan en el historial Git.
 
 ## Revisión de legibilidad y duplicación
 

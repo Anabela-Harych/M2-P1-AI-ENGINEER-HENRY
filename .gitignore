@@ -4,7 +4,6 @@
 .venv/
 __pycache__/
 *.py[cod]
-docs/uso_ia.md
 data/chroma/
 data/models/
 evals/results/**/*_checkpoint.jsonl

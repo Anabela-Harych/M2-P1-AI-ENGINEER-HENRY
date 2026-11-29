@@ -163,3 +163,5 @@ Módulos: `ingest/` prepara e indexa; `src/` busca y responde; `evals/` mide; `p
 [Arquitectura y almacenamiento](docs/arquitectura.md) · [Contratos](docs/contratos.md) · [Decisiones](docs/technical_decisions.md)
 
 [Guía de evals](evals/README.md) · [Reproducibilidad](docs/reproducibility.md) · [Checklist de entrega](docs/revision_entrega.md) · [Consigna](docs/consigna.md)
+
+Uso de IA, propuestas y confirmaciones de la estudiante: [síntesis del desarrollo](docs/uso_ia.md).
