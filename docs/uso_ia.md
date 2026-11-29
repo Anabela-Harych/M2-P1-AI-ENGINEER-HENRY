@@ -39,7 +39,7 @@ Estas solicitudes resumen el trabajo; no son una transcripción de cada chat.
 Los resultados proceden de ejecuciones guardadas en `evals/results/`, no de
 estimaciones de IA. Pedí medir tiempos por etapa: se ejecutó ingesta temporal
 y tres consultas reales, documentando red, inicializaciones y límites de la muestra.
-Pasaron 45 pruebas técnicas; el pipeline base se comprobó
+Pasaron 48 pruebas técnicas; el pipeline base se comprobó
 en un clon local con entorno nuevo. La UI tuvo pruebas simuladas y la probé
 manualmente. No se afirma una verificación posterior al push.
 

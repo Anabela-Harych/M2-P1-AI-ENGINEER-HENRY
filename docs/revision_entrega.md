@@ -19,7 +19,7 @@ La publicación y el acceso público al repositorio todavía deben comprobarse.
 | 9. Métricas de retrieval | Precision/recall por IDs y promedios macro, separados de generación | `evals/runner.py`, `retrieval_metrics.py`, `evals/results/retrieval_hybrid_summary.json` | Mismo corpus, golden y top_k=5; preguntas fuera de alcance excluidas de precision/recall |
 | 10. Groundedness | Juez con prompt externo y llamada separada; verifica afirmaciones contra chunks citados | `prompts/groundedness.yaml`, `evals/groundedness.py`, `generation_evaluation.py`, `evals/results/full_v2/` | 60 casos de generación, 30 por estrategia; rechazos sin afirmaciones no inflan groundedness |
 | 11. Comparación y decisión | Tabla de retrieval y selección de secciones por cobertura de evidencia | README, paso 4; `docs/technical_decisions.md` | Decisión fundamentada con métricas, con límites y errores informados |
-| 12. Código y ejecución | Separación `ingest/`, `src/`, `evals/`; prompts externos, comandos, ejemplos y resultados | `README.md`, `evals/README.md`, `tests/`, `docs/reproducibility.md` | 45 pruebas técnicas aprobadas; clon aislado del pipeline base verificado |
+| 12. Código y ejecución | Separación `ingest/`, `src/`, `evals/`; prompts externos, comandos, ejemplos y resultados | `README.md`, `evals/README.md`, `tests/`, `docs/reproducibility.md` | 48 pruebas técnicas aprobadas; clon aislado del pipeline base verificado |
 
 El punto 7 se satisface con la CLI: una UI no es requisito obligatorio.
 Los resultados no implican que todas las respuestas sean correctas.
@@ -69,7 +69,7 @@ la estudiante confirmó su equivalencia de intención (24/24) el 29/11/2026 en
 ## Verificaciones y cierre
 
 - Se revalidaron los hashes del corpus, dataset, prompts principales y variantes frente a los reportes.
-- Las 45 pruebas actuales pasan sin llamadas API; no se repitieron las evaluaciones pagas en esta revisión.
+- Las 48 pruebas actuales pasan sin llamadas API; no se repitieron las evaluaciones pagas en esta revisión.
 - El pipeline base se probó en un clon local aislado con entorno nuevo; los extras se comprobaron después en el entorno de trabajo. No se afirma un clon limpio posterior de todos los extras.
 - La estudiante informó haber probado manualmente la UI; también existe la comprobación con respuestas simuladas.
 - `.env`, `.venv/`, `data/chroma/`, `data/models/` y checkpoints locales están excluidos de Git.
@@ -85,7 +85,10 @@ la estudiante confirmó su equivalencia de intención (24/24) el 29/11/2026 en
 - El análisis por hash y AST no detectó archivos idénticos ni cuerpos completos no triviales de funciones idénticos en fuentes y documentación.
 - Se conservaron corpus, chunks, golden, confirmaciones, prompts y reportes: las ejecuciones distintas son evidencia, no copias que deban borrarse.
 - Se corrigió el cierre de clientes de embeddings y se agregaron pruebas de flujo compartido y liberación de recursos, también ante errores.
-- Tras el cambio pasaron 45 pruebas y 48 casos BM25 sobre Chroma reprodujeron sus métricas sin llamadas API. La UI se comprobó con el servicio simulado, sin repetir consultas al redibujar.
+- Tras el cambio pasaron 48 pruebas y 48 casos BM25 sobre Chroma reprodujeron sus métricas sin llamadas API. La UI se comprobó con el servicio simulado, sin repetir consultas al redibujar.
+- Se agregó una integración que ejecuta ingesta y consulta por sus CLIs reales para ambas estrategias, con Chroma temporal y solo APIs externas simuladas. Incluye respuesta con citas y rechazo sin reindexación.
+- Se verificó UTF-8 estricto y ausencia de patrones habituales de mojibake; las comprobaciones quedaron como pruebas de regresión. El corpus no se reescribió.
+- Se capturó la UI con una respuesta real de matrimonio y se comprobó la navegación a HR; la captura inicial se muestra al principio del README y la fuente en la guía de extras.
 
 - Se midieron etapas de ingesta en una base temporal y tres consultas reales; el [informe de tiempos](tiempos.md) separa API/red de trabajo local y aclara las limitaciones de la muestra.
 

@@ -4,7 +4,24 @@ Este directorio separa la revisión humana, el cálculo de métricas y la ejecuc
 de evaluaciones. El runner mide retrieval y, con `--stage all`, generación,
 groundedness y rechazo honesto, en ambas estrategias.
 
-## Qué hace cada archivo
+## Cobertura de pruebas
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Las **48 pruebas** separan tres niveles:
+
+- **Unitarias:** algoritmos, esquema JSON, citas y servicio; usan componentes simulados cuando corresponde.
+- **Integración del flujo:** `tests/test_full_flow.py` carga el corpus real, aplica ambos chunkers, genera embeddings mediante el adaptador, indexa en Chroma temporal y ejecuta la CLI, BM25, búsqueda vectorial, RRF, generador y JSON validado. Prueba respuesta y rechazo y comprueba que consultar no reindexa. Solo se simulan las respuestas de las APIs OpenAI; no consume red ni mide calidad del LLM.
+- **Codificación:** `tests/test_encoding.py` comprueba UTF-8 estricto y patrones frecuentes de mojibake en fuentes, documentos y datos. No corrige ni normaliza el corpus.
+
+La UI no forma parte de esa integración automatizada por CLI: tiene comprobaciones
+Streamlit con respuestas simuladas y pruebas manuales/reales, incluida la captura
+de matrimonio con navegación a su fuente. Las llamadas reales y las evals del
+golden son evidencia adicional, no pruebas unitarias sin dependencias externas.
+
+## Archivos de evaluación
 
 | Archivo | Qué hace o evalúa | Usa API |
 |---|---|---|

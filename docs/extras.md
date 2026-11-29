@@ -164,6 +164,10 @@ La UI llama al mismo servicio que la CLI: no implementa otro pipeline.
 Las citas llevan al chunk y permiten desplegar el documento completo, ver el JSON
 y descargarlo. Un rechazo no muestra fuentes citadas.
 
+Captura real al navegar desde una cita hasta su fuente:
+
+![Fuente documental de una respuesta de Nubbix Assist](images/nubbix-assist-source.jpg)
+
 Solo pulsar **Consultar** ejecuta retrieval y generación: consume embeddings de
 la pregunta y tokens del generador. Navegar fuentes o descargar el JSON conserva
 la última respuesta en la sesión y no repite llamadas. La UI no reindexa ni llama

@@ -1,6 +1,8 @@
 # Nubbix Assist
 
-Chatbot RAG sobre documentación interna de HR, IT y Finance, con respuestas JSON y fuentes rastreables.
+Chatbot RAG de HR, IT y Finance con fuentes rastreables. [Probar la UI local](#extra-credit-abrir-la-ui).
+
+[![Nubbix Assist: consulta real con respuesta y cita](docs/images/nubbix-assist-ui.jpg)](#extra-credit-abrir-la-ui)
 
 ```mermaid
 flowchart LR
@@ -157,7 +159,7 @@ Pulsar **Consultar** consume API; navegar fuentes no repite la consulta. **Ctrl 
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-**45 pruebas aprobadas**, sin API. El pipeline base se verificó en un clon local limpio; los extras, en el entorno de trabajo.
+**48 pruebas aprobadas**, sin API: unitarias, integración completa por CLI con Chroma temporal y control UTF-8. [Alcance](evals/README.md#cobertura-de-pruebas).
 Módulos: `ingest/` prepara e indexa; `src/` busca y responde; `evals/` mide; `prompts/` contiene instrucciones externas.
 
 [Arquitectura y almacenamiento](docs/arquitectura.md) · [Contratos](docs/contratos.md) · [Decisiones](docs/technical_decisions.md)
